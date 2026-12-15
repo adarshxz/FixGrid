@@ -69,6 +69,7 @@ async function testConnection() {
     FIXGRID_TEST_DB: '1',
     AUTH_MODE: 'local',
     NEXT_PUBLIC_AUTH_MODE: 'local',
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID: '',
     DEMO_PASSWORD: secret(),
     DEMO_ADMIN_PASSWORD: secret(),
     JWT_SECRET: secret(),

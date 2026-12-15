@@ -3,10 +3,10 @@ const parsed = z
   .object({
     PORT: z.coerce.number().int().positive().default(4000),
     AUTH_MODE: z.enum(['local', 'supabase', 'firebase']).default('supabase'),
-    NEXT_PUBLIC_FIREBASE_PROJECT_ID: z
-      .string()
-      .regex(/^[a-z][a-z0-9-]{4,29}$/)
-      .optional(),
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().regex(/^[a-z][a-z0-9-]{4,29}$/).optional(),
+    ),
     WEB_ORIGIN: z.url(),
     DATABASE_URL: z.string().min(1),
     DATA_KEY: z.string().regex(/^[a-f0-9]{64}$/i),
