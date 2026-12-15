@@ -1,0 +1,9 @@
+{
+  "name": "@fixgrid/database",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@prisma/client": "6.19.3"
+  }
+}

@@ -1,0 +1,572 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  CUSTOMER
+  TECHNICIAN
+  ADMIN
+}
+
+enum DeviceType {
+  SMARTPHONE
+  LAPTOP
+}
+
+enum ShopStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RepairStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  DIAGNOSED
+  QUOTE_PENDING
+  QUOTE_ACCEPTED
+  QUOTE_REJECTED
+  AWAITING_PARTS
+  IN_REPAIR
+  QUALITY_CHECK
+  READY_FOR_HANDOVER
+  COMPLETED
+  CANCELLED
+  UNREPAIRABLE
+}
+
+enum QuoteStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum ReservationStatus {
+  RESERVED
+  RELEASED
+  CONSUMED
+}
+
+enum MovementType {
+  ADJUST
+  RESERVE
+  RELEASE
+  CONSUME
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+enum Decision {
+  REPAIR_RECOMMENDED
+  COMPARE_OPTIONS
+  REPLACEMENT_WORTH_CONSIDERING
+  INSUFFICIENT_INFORMATION
+}
+
+model User {
+  id             String                @id @default(uuid()) @db.Uuid
+  email          String                @unique
+  role           Role                  @default(CUSTOMER)
+  active         Boolean               @default(true)
+  demo           Boolean               @default(false)
+  passwordHash   String?
+  firebaseUid    String?               @unique
+  sessionVersion Int                   @default(0)
+  profile        Profile?
+  membership     ShopMember?
+  devices        Device[]
+  requests       RepairRequest[]
+  verifications  ShopVerification[]
+  diagnoses      Diagnosis[]
+  quotes         RepairQuote[]
+  transitions    RepairStatusHistory[]
+  movements      InventoryMovement[]
+  completions    ServiceRecord[]
+  notifications  Notification[]
+  reviews        Review[]
+  disputes       Dispute[]
+  auditLogs      AuditLog[]
+  createdAt      DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime              @updatedAt @db.Timestamptz(3)
+
+  @@index([role, active])
+  @@map("users")
+}
+
+model Profile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  name      String
+  phone     String?
+  location  String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("profiles")
+}
+
+model RepairShop {
+  id            String             @id @default(uuid()) @db.Uuid
+  name          String
+  location      String
+  address       String
+  description   String
+  phone         String
+  status        ShopStatus         @default(PENDING)
+  deviceTypes   DeviceType[]
+  categories    RepairCategory[]
+  members       ShopMember[]
+  verifications ShopVerification[]
+  requests      RepairRequest[]
+  parts         InventoryPart[]
+  reviews       Review[]
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([status, location])
+  @@map("repair_shops")
+}
+
+model ShopVerification {
+  id         String     @id @default(uuid()) @db.Uuid
+  shopId     String     @db.Uuid
+  shop       RepairShop @relation(fields: [shopId], references: [id])
+  details    String
+  status     ShopStatus @default(PENDING)
+  reason     String?
+  reviewerId String?    @db.Uuid
+  reviewer   User?      @relation(fields: [reviewerId], references: [id])
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@index([shopId, createdAt])
+  @@map("shop_verifications")
+}
+
+model ShopMember {
+  id        String     @id @default(uuid()) @db.Uuid
+  shopId    String     @db.Uuid
+  shop      RepairShop @relation(fields: [shopId], references: [id])
+  userId    String     @unique @db.Uuid
+  user      User       @relation(fields: [userId], references: [id])
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@index([shopId])
+  @@map("shop_members")
+}
+
+model RepairCategory {
+  id        String          @id @default(uuid()) @db.Uuid
+  name      String          @unique
+  active    Boolean         @default(true)
+  shops     RepairShop[]
+  requests  RepairRequest[]
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@map("repair_categories")
+}
+
+model DeviceCategory {
+  id        String        @id @default(uuid()) @db.Uuid
+  type      DeviceType    @unique
+  active    Boolean       @default(true)
+  models    DeviceModel[]
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@map("device_categories")
+}
+
+model DeviceModel {
+  id            String              @id @default(uuid()) @db.Uuid
+  type          DeviceType
+  category      DeviceCategory      @relation(fields: [type], references: [type])
+  brand         String
+  model         String
+  devices       Device[]
+  compatibility PartCompatibility[]
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@unique([type, brand, model])
+  @@map("device_models")
+}
+
+model Device {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @db.Uuid
+  user            User            @relation(fields: [userId], references: [id])
+  modelId         String          @db.Uuid
+  model           DeviceModel     @relation(fields: [modelId], references: [id])
+  purchaseDate    DateTime        @db.Date
+  condition       String
+  serialEncrypted String?
+  imageKey        String?
+  archivedAt      DateTime?       @db.Timestamptz(3)
+  requests        RepairRequest[]
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([userId, archivedAt])
+  @@index([modelId])
+  @@map("devices")
+}
+
+model RepairRequest {
+  id             String                @id @default(uuid()) @db.Uuid
+  userId         String                @db.Uuid
+  user           User                  @relation(fields: [userId], references: [id])
+  deviceId       String                @db.Uuid
+  device         Device                @relation(fields: [deviceId], references: [id])
+  shopId         String                @db.Uuid
+  shop           RepairShop            @relation(fields: [shopId], references: [id])
+  categoryId     String                @db.Uuid
+  category       RepairCategory        @relation(fields: [categoryId], references: [id])
+  symptoms       String
+  idempotencyKey String                @default(uuid()) @db.Uuid
+  status         RepairStatus          @default(SUBMITTED)
+  version        Int                   @default(0)
+  images         RepairRequestImage[]
+  diagnosis      Diagnosis?
+  history        RepairStatusHistory[]
+  quotes         RepairQuote[]
+  job            RepairJob?
+  notifications  Notification[]
+  disputes       Dispute[]
+  createdAt      DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime              @updatedAt @db.Timestamptz(3)
+
+  @@unique([userId, idempotencyKey])
+  @@index([shopId, status, updatedAt])
+  @@index([userId, status, updatedAt])
+  @@index([deviceId])
+  @@map("repair_requests")
+}
+
+model RepairRequestImage {
+  id        String        @id @default(uuid()) @db.Uuid
+  requestId String        @db.Uuid
+  request   RepairRequest @relation(fields: [requestId], references: [id])
+  key       String
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([requestId, key])
+  @@index([key])
+  @@map("repair_request_images")
+}
+
+model Diagnosis {
+  id           String        @id @default(uuid()) @db.Uuid
+  requestId    String        @unique @db.Uuid
+  request      RepairRequest @relation(fields: [requestId], references: [id])
+  technicianId String        @db.Uuid
+  technician   User          @relation(fields: [technicianId], references: [id])
+  findings     String
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@map("diagnoses")
+}
+
+model RepairQuote {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  requestId          String                 @db.Uuid
+  request            RepairRequest          @relation(fields: [requestId], references: [id])
+  technicianId       String                 @db.Uuid
+  technician         User                   @relation(fields: [technicianId], references: [id])
+  status             QuoteStatus            @default(PENDING)
+  laborCost          Int
+  partsCost          Int
+  additionalCost     Int
+  totalCost          Int
+  estimatedDays      Int
+  expectedLifeMonths Int?
+  warrantyDays       Int
+  warrantyTerms      String?
+  notes              String?
+  expiresAt          DateTime               @db.Timestamptz(3)
+  items              QuoteLineItem[]
+  job                RepairJob?
+  recommendations    RepairRecommendation[]
+  createdAt          DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @db.Timestamptz(3)
+
+  @@index([requestId, status])
+  @@map("repair_quotes")
+}
+
+model QuoteLineItem {
+  id        String        @id @default(uuid()) @db.Uuid
+  quoteId   String        @db.Uuid
+  quote     RepairQuote   @relation(fields: [quoteId], references: [id])
+  partId    String        @db.Uuid
+  part      InventoryPart @relation(fields: [partId], references: [id])
+  name      String
+  unitCost  Int
+  quantity  Int
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([quoteId, partId])
+  @@map("quote_line_items")
+}
+
+model RepairJob {
+  id            String                 @id @default(uuid()) @db.Uuid
+  requestId     String                 @unique @db.Uuid
+  request       RepairRequest          @relation(fields: [requestId], references: [id])
+  quoteId       String                 @unique @db.Uuid
+  quote         RepairQuote            @relation(fields: [quoteId], references: [id])
+  reservations  InventoryReservation[]
+  movements     InventoryMovement[]
+  partsUsed     RepairPartUsed[]
+  serviceRecord ServiceRecord?
+  review        Review?
+  createdAt     DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime               @updatedAt @db.Timestamptz(3)
+
+  @@map("repair_jobs")
+}
+
+model RepairStatusHistory {
+  id         String        @id @default(uuid()) @db.Uuid
+  requestId  String        @db.Uuid
+  request    RepairRequest @relation(fields: [requestId], references: [id])
+  fromStatus RepairStatus?
+  toStatus   RepairStatus
+  actorId    String        @db.Uuid
+  actor      User          @relation(fields: [actorId], references: [id])
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([requestId, createdAt])
+  @@index([toStatus, createdAt])
+  @@map("repair_status_history")
+}
+
+model InventoryPart {
+  id            String                 @id @default(uuid()) @db.Uuid
+  shopId        String                 @db.Uuid
+  shop          RepairShop             @relation(fields: [shopId], references: [id])
+  name          String
+  sku           String
+  onHand        Int
+  reserved      Int                    @default(0)
+  consumed      Int                    @default(0)
+  unitCost      Int
+  supplierRef   String?
+  compatibility PartCompatibility[]
+  items         QuoteLineItem[]
+  reservations  InventoryReservation[]
+  movements     InventoryMovement[]
+  usages        RepairPartUsed[]
+  createdAt     DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime               @updatedAt @db.Timestamptz(3)
+
+  @@unique([shopId, sku])
+  @@index([shopId, updatedAt])
+  @@map("inventory_parts")
+}
+
+model PartCompatibility {
+  id        String        @id @default(uuid()) @db.Uuid
+  partId    String        @db.Uuid
+  part      InventoryPart @relation(fields: [partId], references: [id])
+  modelId   String        @db.Uuid
+  model     DeviceModel   @relation(fields: [modelId], references: [id])
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([partId, modelId])
+  @@index([modelId])
+  @@map("part_compatibility")
+}
+
+model InventoryReservation {
+  id        String            @id @default(uuid()) @db.Uuid
+  jobId     String            @db.Uuid
+  job       RepairJob         @relation(fields: [jobId], references: [id])
+  partId    String            @db.Uuid
+  part      InventoryPart     @relation(fields: [partId], references: [id])
+  quantity  Int
+  status    ReservationStatus @default(RESERVED)
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@unique([jobId, partId])
+  @@index([partId, status])
+  @@map("inventory_reservations")
+}
+
+model InventoryMovement {
+  id        String        @id @default(uuid()) @db.Uuid
+  jobId     String?       @db.Uuid
+  job       RepairJob?    @relation(fields: [jobId], references: [id])
+  partId    String        @db.Uuid
+  part      InventoryPart @relation(fields: [partId], references: [id])
+  actorId   String        @db.Uuid
+  actor     User          @relation(fields: [actorId], references: [id])
+  type      MovementType
+  quantity  Int
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([jobId, partId, type])
+  @@index([partId, createdAt])
+  @@map("inventory_movements")
+}
+
+model RepairPartUsed {
+  id        String        @id @default(uuid()) @db.Uuid
+  jobId     String        @db.Uuid
+  job       RepairJob     @relation(fields: [jobId], references: [id])
+  partId    String        @db.Uuid
+  part      InventoryPart @relation(fields: [partId], references: [id])
+  quantity  Int
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([jobId, partId])
+  @@map("repair_parts_used")
+}
+
+model RepairRecommendation {
+  id          String      @id @default(uuid()) @db.Uuid
+  quoteId     String      @db.Uuid
+  quote       RepairQuote @relation(fields: [quoteId], references: [id])
+  decision    Decision
+  ratio       Float?
+  snapshot    Json
+  version     String
+  explanation String
+  factors     String[]
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @db.Timestamptz(3)
+
+  @@index([quoteId, createdAt])
+  @@map("repair_recommendations")
+}
+
+model ServiceRecord {
+  id            String    @id @default(uuid()) @db.Uuid
+  jobId         String    @unique @db.Uuid
+  job           RepairJob @relation(fields: [jobId], references: [id])
+  technicianId  String    @db.Uuid
+  technician    User      @relation(fields: [technicianId], references: [id])
+  workPerformed String
+  finalCost     Int
+  completedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  warranty      Warranty?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([completedAt])
+  @@map("service_records")
+}
+
+model Warranty {
+  id              String        @id @default(uuid()) @db.Uuid
+  serviceRecordId String        @unique @db.Uuid
+  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id])
+  durationDays    Int
+  startDate       DateTime      @db.Timestamptz(3)
+  endDate         DateTime      @db.Timestamptz(3)
+  terms           String
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([endDate])
+  @@map("warranties")
+}
+
+model Notification {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  user      User           @relation(fields: [userId], references: [id])
+  requestId String?        @db.Uuid
+  request   RepairRequest? @relation(fields: [requestId], references: [id])
+  title     String
+  message   String
+  readAt    DateTime?      @db.Timestamptz(3)
+  dedupeKey String?        @unique
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@index([userId, readAt, createdAt])
+  @@index([requestId])
+  @@map("notifications")
+}
+
+model Review {
+  id        String       @id @default(uuid()) @db.Uuid
+  jobId     String       @unique @db.Uuid
+  job       RepairJob    @relation(fields: [jobId], references: [id])
+  userId    String       @db.Uuid
+  user      User         @relation(fields: [userId], references: [id])
+  shopId    String       @db.Uuid
+  shop      RepairShop   @relation(fields: [shopId], references: [id])
+  rating    Int
+  comment   String
+  status    ReviewStatus @default(PUBLISHED)
+  reason    String?
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([shopId, status, createdAt])
+  @@map("reviews")
+}
+
+model Dispute {
+  id          String        @id @default(uuid()) @db.Uuid
+  requestId   String        @db.Uuid
+  request     RepairRequest @relation(fields: [requestId], references: [id])
+  userId      String        @db.Uuid
+  user        User          @relation(fields: [userId], references: [id])
+  description String
+  resolution  String?
+  resolvedAt  DateTime?     @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([requestId, resolvedAt])
+  @@map("disputes")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String   @db.Uuid
+  actor     User     @relation(fields: [actorId], references: [id])
+  action    String
+  entity    String
+  entityId  String   @db.Uuid
+  reason    String?
+  details   Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+model PrivatePhoto {
+  key       String   @id
+  payload   Bytes
+  createdAt DateTime @default(now())
+
+  @@map("private_photos")
+}

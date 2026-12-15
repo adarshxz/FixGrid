@@ -1,0 +1,56 @@
+{
+  "name": "fixgrid",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n API,Web \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "tsx watch --env-file-if-exists=.env apps/api/src/server.ts",
+    "dev:web": "npm run dev -w @fixgrid/web",
+    "worker": "tsx --env-file-if-exists=.env apps/api/src/jobs/worker.ts",
+    "db:local": "tsx tests/postgres.ts",
+    "db:seed": "tsx packages/database/seed.ts",
+    "db:generate": "prisma generate --schema=packages/database/prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema=packages/database/prisma/schema.prisma",
+    "build": "npm run db:generate && npm run build -w @fixgrid/api && npm run build -w @fixgrid/web",
+    "typecheck": "tsc --noEmit && tsc -p apps/web --noEmit",
+    "lint": "eslint apps packages tests",
+    "test": "vitest run apps packages",
+    "test:integration": "tsx tests/postgres.ts integration",
+    "test:e2e": "tsx tests/postgres.ts e2e",
+    "start:api": "node --env-file-if-exists=.env apps/api/dist/server.js",
+    "start:web": "npm run start -w @fixgrid/web",
+    "setup:local": "node scripts/local.mjs",
+    "reminders:once": "tsx --env-file-if-exists=.env apps/api/src/jobs/once.ts",
+    "openapi": "node --import tsx scripts/openapi.ts",
+    "start:worker": "node --env-file-if-exists=.env apps/api/dist/jobs/worker.js",
+    "start:reminders": "node --env-file-if-exists=.env apps/api/dist/jobs/once.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@testing-library/dom": "^10.4.1",
+    "@types/node": "^22.15.0",
+    "@types/supertest": "^6.0.3",
+    "concurrently": "^9.2.0",
+    "dotenv": "^17.2.0",
+    "embedded-postgres": "^17.5.0-beta.14",
+    "eslint": "^9.38.0",
+    "eslint-config-next": "^16.5.1",
+    "prettier": "^3.6.0",
+    "prisma": "6.19.3",
+    "react-is": "^19.2.3",
+    "supabase": "3.6.0",
+    "supertest": "^7.1.4",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.44.0",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.1"
+  }
+}
