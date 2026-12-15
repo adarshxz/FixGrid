@@ -212,7 +212,7 @@ export default function Auth({ mode }: { mode: keyof typeof titles }) {
         </form>
       )}
       <div className="text-sm text-[var(--muted)] text-center mt-6">
-        {login ? 'New to FixGrid? ' : create ? 'Already registered? ' : ''}
+        {login ? 'New to FixoWise? ' : create ? 'Already registered? ' : ''}
         <Link
           className="text-[var(--link)] font-medium"
           href={(login ? '/signup' : '/login') + '?next=' + encodeURIComponent(next)}

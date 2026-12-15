@@ -46,7 +46,7 @@ const dependencies = Object.fromEntries(
     .map((k) => [k, packages['node_modules/' + k].version]),
 );
 write('package.json', {
-  name: 'fixgrid',
+  name: 'fixowise',
   private: true,
   engines: { node: '24.x' },
   scripts: {

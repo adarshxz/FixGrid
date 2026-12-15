@@ -1,10 +1,10 @@
-# FixGrid — Repair Smarter. Waste Less.
+# FixoWise — Repair Smarter. Waste Less.
 
 **Major project report · Computer Science**
 
 ## Abstract
 
-FixGrid connects electronic device owners, repair technicians and platform administrators. It addresses three decisions that depend on one another. A customer needs to identify a suitable shop, understand what the technician proposes and decide whether the repair is worthwhile. The technician must know whether the shop can fulfil the approved work. The system links itemised quotations to compatible inventory and preserves the history of each decision through handover.
+FixoWise connects electronic device owners, repair technicians and platform administrators. It addresses three decisions that depend on one another. A customer needs to identify a suitable shop, understand what the technician proposes and decide whether the repair is worthwhile. The technician must know whether the shop can fulfil the approved work. The system links itemised quotations to compatible inventory and preserves the history of each decision through handover.
 
 The implementation uses a TypeScript web client and REST API over PostgreSQL. A state machine limits repair actions to authorized actors. A reservation transaction locks affected stock rows in a consistent order and allocates a complete bundle or no parts. A configurable decision algorithm compares the quote with a replacement price supplied by the customer. An optional language model can select the evidence to emphasize without changing the decision. Local evaluation included concurrent transactions, role isolation and a browser journey from device registration to verified review.
 

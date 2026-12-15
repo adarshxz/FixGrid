@@ -1,6 +1,6 @@
 # System architecture
 
-FixGrid is a modular monorepo. The Express API is the authority for business data and workflows. PostgreSQL is the source of truth for identities, stock, service records and messages. A background process handles time-dependent reminders.
+FixoWise is a modular monorepo. The Express API is the authority for business data and workflows. PostgreSQL is the source of truth for identities, stock, service records and messages. A background process handles time-dependent reminders.
 
 ```mermaid
 flowchart LR

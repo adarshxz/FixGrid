@@ -50,7 +50,7 @@ export async function submitFirebase(
       const ref = doc(getFirestore(app()), 'registrations', user.uid);
       if (create || !(await getDoc(ref)).exists()) {
         await setDoc(ref, {
-          name: create ? data.name : 'FixGrid user',
+          name: create ? data.name : 'FixoWise user',
           technician: create && !!data.technician,
         });
       }

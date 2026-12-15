@@ -963,7 +963,7 @@ get('/admin/audit-logs', admin, 'Read administrator actions', audit, {
 const document = {
   openapi: '3.1.0',
   info: {
-    title: 'FixGrid REST API',
+    title: 'FixoWise REST API',
     version: '1.0.0',
     description:
       'Server-enforced ownership and role checks. Money is integer paise. Use a Supabase access token, or a local session only in development.',

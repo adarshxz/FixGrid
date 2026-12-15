@@ -153,7 +153,7 @@ export function Workspace({ children }: { children: ReactNode }) {
           {menu}
         </aside>
         {drawer && (
-          <Dialog title="FixGrid" close={close}>
+          <Dialog title="FixoWise" close={close}>
             <div className="dg-mobile">{menu}</div>
           </Dialog>
         )}

@@ -22,7 +22,7 @@ export function Brand() {
   return (
     <Link href="/" className="fg-brand">
       <Mark />
-      FixGrid
+      FixoWise
     </Link>
   );
 }

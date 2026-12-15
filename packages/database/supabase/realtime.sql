@@ -6,7 +6,7 @@ DECLARE relation text;
 BEGIN
   IF (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND
     policyname IN ('own_notifications','participant_history')) <> 2 THEN
-    RAISE EXCEPTION 'Missing FixGrid RLS policies. Check migration environment.';
+    RAISE EXCEPTION 'Missing FixoWise RLS policies. Check migration environment.';
   END IF;
   FOREACH relation IN ARRAY ARRAY['notifications','repair_status_history'] LOOP
     IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname='supabase_realtime'

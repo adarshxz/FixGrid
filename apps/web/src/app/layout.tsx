@@ -2,7 +2,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 import { Providers } from '@/components/providers';
 export const metadata = {
-  title: 'FixGrid — Repair Smarter. Waste Less.',
+  title: 'FixoWise — Repair Smarter. Waste Less.',
   description:
     'Find verified repair shops, compare quotes, and track smartphone and laptop repairs from diagnosis to warranty.',
 };

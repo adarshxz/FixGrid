@@ -153,7 +153,7 @@ function Decision({ result }: { result: Recommendation }) {
           ))}
         </ul>
         <small>
-          FixGrid rules v{result.version} · {date(s.evaluatedAt, true)}. These guidelines depend on
+          FixoWise rules v{result.version} · {date(s.evaluatedAt, true)}. These guidelines depend on
           the estimates entered and cannot guarantee an outcome.
         </small>
       </details>

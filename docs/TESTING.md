@@ -1,4 +1,4 @@
-# Testing FixGrid
+# Testing FixoWise
 
 ## Reproduce the checks
 

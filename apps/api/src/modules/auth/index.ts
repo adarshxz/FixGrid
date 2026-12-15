@@ -80,7 +80,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
     if (!z.email().safeParse(claims.email).success) fail(403, 'A verified email is required.');
     const metadata = z
       .object({
-        name: z.string().trim().min(1).max(100).catch('FixGrid user'),
+        name: z.string().trim().min(1).max(100).catch('FixoWise user'),
         technician: z.boolean().catch(false),
       })
       .parse(

@@ -1,12 +1,12 @@
-# FixGrid
+# FixoWise
 
 **Repair Smarter. Waste Less.**
 
-FixGrid coordinates smartphone and laptop repairs. A customer can choose a verified shop, compare itemised options, track work and keep a service record. A technician can quote from compatible stock and reserve parts without overselling them. A cost comparison explains how much of a replacement price the repair would consume.
+FixoWise coordinates smartphone and laptop repairs. A customer can choose a verified shop, compare itemised options, track work and keep a service record. A technician can quote from compatible stock and reserve parts without overselling them. A cost comparison explains how much of a replacement price the repair would consume.
 
 [Architecture](docs/ARCHITECTURE.md) · [Project report](docs/MAJOR_PROJECT_REPORT.md) · [API](docs/API_REFERENCE.md) · [Deployment](docs/DEPLOYMENT.md)
 
-[Open FixGrid](https://fixgrid-15bb1.vercel.app/) · [Find a repair shop](https://fixgrid-15bb1.vercel.app/shops)
+[Open FixoWise](https://fixowise.vercel.app/) · [Find a repair shop](https://fixowise.vercel.app/shops)
 
 ## Firebase development
 
@@ -41,7 +41,7 @@ npm run db:seed
 npm run dev
 ```
 
-Open [FixGrid](http://localhost:3000), [repair shops](http://localhost:3000/shops) or the [API health check](http://localhost:4000/health). Use `localhost` for the web address to match the API's allowed origin. Stop each foreground process with Ctrl+C. On subsequent starts, run `npm run db:local`, apply any new migrations, then run `npm run dev` in a second terminal.
+Open [FixoWise](http://localhost:3000), [repair shops](http://localhost:3000/shops) or the [API health check](http://localhost:4000/health). Use `localhost` for the web address to match the API's allowed origin. Stop each foreground process with Ctrl+C. On subsequent starts, run `npm run db:local`, apply any new migrations, then run `npm run dev` in a second terminal.
 
 ### Optional Docker services and reminders
 

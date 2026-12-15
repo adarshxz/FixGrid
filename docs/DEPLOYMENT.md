@@ -2,7 +2,7 @@
 
 ## Current deployment
 
-FixGrid uses Vercel project `fixgrid-15bb1`, Firebase email/password authentication and Firestore, and pooled Neon PostgreSQL in Singapore. The Vercel project serves Next.js and Express together. PostgreSQL stores encrypted private photos. The scheduled function at `/api/cron/reminders` checks for expiring warranties daily at 03:00 UTC. It requires the Vercel cron bearer secret. The local Redis worker is optional for this deployment.
+FixoWise uses Vercel project `fixgrid-15bb1`, Firebase email/password authentication and Firestore, and pooled Neon PostgreSQL in Singapore. The Vercel project serves Next.js and Express together. PostgreSQL stores encrypted private photos. The scheduled function at `/api/cron/reminders` checks for expiring warranties daily at 03:00 UTC. It requires the Vercel cron bearer secret. The local Redis worker is optional for this deployment.
 
 ### Update the live site
 
@@ -27,7 +27,7 @@ The API does not host WebSockets. Browsers connect directly to Supabase Realtime
 
 ## 1. PostgreSQL and Supabase
 
-1. Create an empty project. Keep public Data API access disabled or restricted during migration. Set up a protected PostgreSQL migration role owning the FixGrid tables, with schema creation privileges, access to `auth.uid()` and permission to grant SELECT to the authenticated role. For the simplest staging setup use the project's database owner. A different runtime role must be explicitly authorized for application tables and their RLS requirements. Never publish its credentials.
+1. Create an empty project. Keep public Data API access disabled or restricted during migration. Set up a protected PostgreSQL migration role owning the FixoWise tables, with schema creation privileges, access to `auth.uid()` and permission to grant SELECT to the authenticated role. For the simplest staging setup use the project's database owner. A different runtime role must be explicitly authorized for application tables and their RLS requirements. Never publish its credentials.
 2. Copy connection strings from the project's Connect panel. Use the direct TLS URL or session pooler on port 5432 as `DIRECT_URL`. A persistent API can use the session pooler as `DATABASE_URL`. For transaction pooling, use port 6543 and add `pgbouncer=true` to the runtime URL. Start with a small connection budget such as `connection_limit=3` per process, allow capacity for migrations and adjust to the provider limit. Percent-encode passwords and require TLS. See [Supabase's Prisma guide](https://supabase.com/docs/guides/database/prisma).
 3. From a clean release checkout with the two target URLs supplied by the deployment secret store, run the commands below. Check the displayed target before deploying. Do not run the local setup or seed commands.
 

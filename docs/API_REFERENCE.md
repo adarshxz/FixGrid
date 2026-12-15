@@ -1,4 +1,4 @@
-# FixGrid API reference
+# FixoWise API reference
 
 The [OpenAPI 3.1 document](openapi.json) describes the full REST surface, including request schemas, response fields and authentication requirements. The local API listens on `http://localhost:4000`. All paths below start with `/api/v1` except the health check. Use HTTPS for a hosted deployment.
 

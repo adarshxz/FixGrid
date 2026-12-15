@@ -6,7 +6,7 @@ await db.$connect();
 const server = app.listen(
   env.PORT,
   local || firebaseDev || nativeSupabase ? '127.0.0.1' : '0.0.0.0',
-  () => log.info({ port: env.PORT }, 'FixGrid API ready'),
+  () => log.info({ port: env.PORT }, 'FixoWise API ready'),
 );
 for (const signal of ['SIGTERM', 'SIGINT'])
   process.once(signal, () =>

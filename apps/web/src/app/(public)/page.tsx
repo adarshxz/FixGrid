@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 
 const questions = [
   [
-    'How does FixGrid check a shop?',
+    'How does FixoWise check a shop?',
     'We review the registration details before listing a shop. Only customers who completed a repair there can leave a review.',
   ],
   [
@@ -14,7 +14,7 @@ const questions = [
   ],
   [
     'What if a new device costs about the same?',
-    'Open the quote and enter the price of a comparable replacement. FixGrid compares the two costs and factors in the repair warranty and how long the technician expects your device to last.',
+    'Open the quote and enter the price of a comparable replacement. FixoWise compares the two costs and factors in the repair warranty and how long the technician expects your device to last.',
   ],
   [
     'Where can I find my warranty?',
